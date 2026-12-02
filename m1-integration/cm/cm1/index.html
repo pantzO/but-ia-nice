@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CM1 — Un modèle vu de l'extérieur</title>
+  <!-- transition.js, version figée (https://plmlab.math.cnrs.fr/pantz/transitionjs) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/transition.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/themes/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/themes/layouts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/poll.css">
+  <link rel="stylesheet" href="../../../commun/theme-unica.css">
+  <link rel="stylesheet" href="../../../commun/cm.css">
+</head>
+<body>
+  <nav id="toc"></nav>
+  <div id="footline"><span>Intégration de LLM dans une application — BUT Informatique, S3</span><span>CM1 — Un modèle vu de l'extérieur</span></div>
+
+  <div id="slides" class="pagenumber">
+
+    <!-- ============================================================ -->
+    <section>
+      <div class="center">
+        <div class="logos">
+          <img src="../../../commun/logos/universite-cote-dazur.svg" alt="Université Côte d'Azur">
+          <img class="haut" src="../../../commun/logos/iut-nice-cote-dazur.png" alt="IUT Nice Côte d'Azur">
+        </div>
+        <hgroup>
+          <h1>Un modèle vu de l'extérieur</h1>
+          <h4>Intégration de LLM dans une application — CM1</h4>
+        </hgroup>
+        <address>BUT Informatique — IUT, Université Côte d'Azur</address>
+        <time>Semestre 3</time>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ce que vous savez déjà faire</h3>
+      <div>
+        <p>Poser une question à un assistant, lui faire écrire du code&nbsp;: tout le monde sait le faire.</p>
+        <div class="columns middle">
+          <div style="--w:2">
+            <div class="poll" data-poll="a-deja-appele" data-fragments="{open} {open results}">
+              <p>Avez-vous déjà appelé un modèle de langage depuis un programme&nbsp;?</p>
+              <ul>
+                <li>Oui</li>
+                <li>Non</li>
+                <li>Je ne suis pas sûr de ce que ça veut dire</li>
+              </ul>
+            </div>
+          </div>
+          <div class="poll-join" data-poll-url><img class="poll-qr" alt="QR code pour voter"></div>
+        </div>
+        <p class="pause">Ce module porte sur ce second usage&nbsp;: le modèle comme
+          <strong>composant d'une application</strong>, que l'on appelle, que l'on valide,
+          que l'on teste et que l'on mesure.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Un composant pas comme les autres</h3>
+      <div>
+        <p>Une fonction de bibliothèque ordinaire est déterministe, exacte, gratuite et rapide.</p>
+        <p>Un modèle de langage est&nbsp;:</p>
+        <ul class="steps">
+          <li><strong>non déterministe</strong>&nbsp;: la même question ne donne pas toujours la même réponse&nbsp;;</li>
+          <li><strong>faillible</strong>&nbsp;: il peut se tromper sans le signaler&nbsp;;</li>
+          <li><strong>payant</strong>&nbsp;: chaque appel est facturé&nbsp;;</li>
+          <li><strong>lent</strong>&nbsp;: une réponse prend de une à plusieurs secondes.</li>
+        </ul>
+        <p class="pause">Aujourd'hui&nbsp;: d'où viennent ces quatre propriétés.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Plan</h3>
+      <div><nav class="toc"></nav></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <h2>Du texte aux tokens</h2>
+
+    <section>
+      <h3>Le modèle ne lit pas des lettres</h3>
+      <div>
+        <div class="flux">
+          <div>texte<small>«&nbsp;Le chat dort&nbsp;»</small></div>
+          <span>→</span>
+          <div>tokens<small>une suite d'entiers</small></div>
+          <span>→</span>
+          <div class="modele">modèle</div>
+          <span>→</span>
+          <div>tokens<small>un par un</small></div>
+          <span>→</span>
+          <div>texte<small>la réponse</small></div>
+        </div>
+        <ul class="steps">
+          <li>Le texte est découpé en <strong>tokens</strong>&nbsp;: des morceaux de mots, pris dans un vocabulaire fixe de quelques dizaines à quelques centaines de milliers d'entrées.</li>
+          <li>Le modèle ne manipule que les numéros de ces tokens.</li>
+          <li>Le découpage dépend du modèle&nbsp;: chaque famille a le sien.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Un token n'est pas un mot</h3>
+      <h4>Découpage donné pour illustration&nbsp;: le découpage réel dépend du modèle</h4>
+      <div>
+        <div class="jetons">
+          <span>Le</span><span> chat</span><span> dort</span><span> sur</span><span> le</span><span> can</span><span>apé</span><span>.</span>
+        </div>
+        <div class="jetons pause">
+          <span>anti</span><span>const</span><span>itution</span><span>nelle</span><span>ment</span>
+        </div>
+        <ul class="steps">
+          <li>Un mot courant et court&nbsp;: souvent un seul token.</li>
+          <li>Un mot long ou rare&nbsp;: plusieurs tokens.</li>
+          <li>L'espace, la ponctuation, les accents et les chiffres comptent aussi.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Combien de tokens&nbsp;?</h3>
+      <h4>Mesuré le 2 décembre 2026 sur le modèle des TP</h4>
+      <div>
+        <div class="question">
+          <p>«&nbsp;Quelle est la capitale de l'Australie&nbsp;? Réponds en un mot.&nbsp;» Onze mots&nbsp;: combien de tokens&nbsp;?</p>
+        </div>
+        <table class="mesures lines pause">
+          <thead><tr><th class="left">Texte envoyé</th><th>Mots</th><th>Tokens</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">a</td><td class="num">1</td><td class="num">9</td></tr>
+            <tr><td class="mono">anticonstitutionnellement</td><td class="num">1</td><td class="num">18</td></tr>
+            <tr><td class="mono">What is the capital of Australia? Answer in one word.</td><td class="num">10</td><td class="num">25</td></tr>
+            <tr><td class="mono">Quelle est la capitale de l'Australie&nbsp;? Réponds en un mot.</td><td class="num">11</td><td class="num">34</td></tr>
+          </tbody>
+        </table>
+        <p class="source pause">Le compte inclut environ huit tokens d'enrobage par message, d'où le 9 pour une seule lettre.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ce qu'il faut en retenir</h3>
+      <div>
+        <ul class="steps">
+          <li>Le français occupe plus de tokens que l'anglais&nbsp;: ici 34 contre 25 pour la même question.</li>
+          <li>Sur un texte long en français, comptez environ <strong>deux tokens et demi par mot</strong>&nbsp;:
+            une page de règlement de 433 mots fait 1&nbsp;086 tokens.</li>
+          <li>Ces rapports changent d'un modèle à l'autre&nbsp;: on ne devine pas, <strong>on compte</strong>.</li>
+        </ul>
+        <div class="block pause">
+          <h5>Pourquoi s'en soucier</h5>
+          <p>Le token est l'unité de tout ce qui suit&nbsp;: le <strong>prix</strong>, la <strong>taille maximale</strong>
+            d'une question et la <strong>durée</strong> d'une réponse se mesurent en tokens.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <h2>Prédire le token suivant</h2>
+
+    <section>
+      <h3>Une seule opération</h3>
+      <h4>Probabilités inventées pour l'exemple, limitées à quatre candidats</h4>
+      <div>
+        <p>On donne au modèle une suite de tokens. Il renvoie, pour chaque token du vocabulaire,
+          la probabilité qu'il soit le suivant.</p>
+        <div class="jetons">
+          <span>La</span><span> capitale</span><span> de</span><span> l'</span><span>Australie</span><span> est</span><span class="fin">&nbsp;?</span>
+        </div>
+        <div class="barres pause">
+          <span class="nom">Canberra</span><span class="piste"><span class="barre" style="--p:81"></span></span><span class="valeur">81&nbsp;%</span>
+          <span class="nom">Sydney</span><span class="piste"><span class="barre" style="--p:9"></span></span><span class="valeur">9&nbsp;%</span>
+          <span class="nom">Melbourne</span><span class="piste"><span class="barre" style="--p:9"></span></span><span class="valeur">9&nbsp;%</span>
+          <span class="nom">Perth</span><span class="piste"><span class="barre" style="--p:1"></span></span><span class="valeur">1&nbsp;%</span>
+        </div>
+        <p class="pause">C'est tout ce qu'un modèle de langage sait faire. Le reste est une boucle.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Répondre, c'est boucler</h3>
+      <div>
+        <ol>
+          <li>Calculer les probabilités du token suivant.</li>
+          <li><strong>Tirer</strong> un token selon ces probabilités.</li>
+          <li>L'ajouter à la suite, et recommencer.</li>
+        </ol>
+        <div class="jetons">
+          <span>La</span><span> capitale</span><span> de</span><span> l'</span><span>Australie</span><span> est</span>
+          <span class="tire hidden" data-fragments="{hidden} 0.3s"> Can</span>
+          <span class="tire hidden" data-fragments="{hidden} 0.3s">berra</span>
+          <span class="tire hidden" data-fragments="{hidden} 0.3s">.</span>
+          <span class="fin hidden" data-fragments="{hidden} 0.3s">fin</span>
+        </div>
+        <ul class="steps">
+          <li>La boucle s'arrête quand le modèle tire un token spécial de <strong>fin</strong>, ou quand on l'arrête.</li>
+          <li>Chaque tour de boucle est un calcul complet&nbsp;: une réponse longue est une réponse lente.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Deux fois la même question</h3>
+      <div>
+        <div class="poll" data-poll="deux-fois" data-fragments="{open} {open results} {answer}">
+          <p>On envoie deux fois exactement la même question au même modèle. Les deux réponses sont&nbsp;:</p>
+          <ul>
+            <li>toujours identiques</li>
+            <li>identiques si la question est factuelle</li>
+            <li class="correct">possiblement différentes, même pour une question factuelle</li>
+            <li>toujours différentes</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Tirer, c'est tirer au hasard</h3>
+      <div>
+        <p>À l'étape 2, le token n'est pas le plus probable&nbsp;: il est <strong>tiré au sort</strong>.
+          Deux appels identiques peuvent donc diverger dès le premier token.</p>
+        <table class="mesures lines pause">
+          <thead><tr><th class="left">Question, posée dix fois</th><th>Réponses distinctes</th></tr></thead>
+          <tbody>
+            <tr><td class="left">Quelle est la capitale de l'Australie&nbsp;? Réponds en un mot.</td><td class="num">1</td></tr>
+            <tr><td class="left">Propose un slogan de cinq mots pour un département d'informatique.</td><td class="num">7</td></tr>
+          </tbody>
+        </table>
+        <p class="source pause">Mesuré le 2 décembre 2026 sur le modèle des TP. Vous referez l'expérience au TP1.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>La température</h3>
+      <h4>Un réglage du tirage&nbsp;: mêmes candidats, probabilités déformées</h4>
+      <div>
+        <div class="porte-etat" data-fragments="{etat-b} 0.7s {etat-b etat-c} 0.7s">
+          <p class="center"><strong>Température
+            <span class="etats"><span class="a">1&nbsp;: les probabilités du modèle</span><span class="b">2&nbsp;: la distribution s'aplatit</span><span class="c">1/2&nbsp;: la distribution se resserre</span></span></strong></p>
+          <div class="barres">
+            <span class="nom">Canberra</span><span class="piste"><span class="barre" style="--p:81; --p-b:56.25; --p-c:97.576"></span></span>
+            <span class="valeur etats"><span class="a">81/100</span><span class="b">9/16</span><span class="c">6561/6724</span></span>
+            <span class="nom">Sydney</span><span class="piste"><span class="barre" style="--p:9; --p-b:18.75; --p-c:1.205"></span></span>
+            <span class="valeur etats"><span class="a">9/100</span><span class="b">3/16</span><span class="c">81/6724</span></span>
+            <span class="nom">Melbourne</span><span class="piste"><span class="barre" style="--p:9; --p-b:18.75; --p-c:1.205"></span></span>
+            <span class="valeur etats"><span class="a">9/100</span><span class="b">3/16</span><span class="c">81/6724</span></span>
+            <span class="nom">Perth</span><span class="piste"><span class="barre" style="--p:1; --p-b:6.25; --p-c:0.015"></span></span>
+            <span class="valeur etats"><span class="a">1/100</span><span class="b">1/16</span><span class="c">1/6724</span></span>
+          </div>
+        </div>
+        <ul class="steps">
+          <li>À la température <em>T</em>, chaque probabilité est élevée à la puissance 1/<em>T</em>, puis le total est ramené à 1.</li>
+          <li>Température haute&nbsp;: réponses variées. Proche de 0&nbsp;: presque toujours le token le plus probable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Ce que le développeur en retient</h3>
+      <div>
+        <ul class="steps">
+          <li>Selon le service, la température est réglable ou non. Sur le modèle des TP,
+            <strong>elle ne l'est pas</strong>&nbsp;: la requête est refusée.</li>
+          <li>Même à température basse, rien ne garantit deux réponses identiques.</li>
+        </ul>
+        <div class="block alert pause">
+          <h5>Conséquence</h5>
+          <p>On ne teste pas un appel au modèle par une égalité de chaînes.
+            On vérifie des <strong>propriétés</strong> de la réponse, et on mesure un
+            <strong>taux de réussite</strong> sur plusieurs essais.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <h2>Un appel, vu du programme</h2>
+
+    <section>
+      <h3>Un service web comme un autre</h3>
+      <div>
+        <div class="columns">
+          <div>
+            <p class="small">La requête&nbsp;: <code>POST</code>, corps en JSON</p>
+<pre><code>{
+  <b>"model"</b>: "nom-du-modele",
+  <b>"max_tokens"</b>: 1024,
+  <b>"messages"</b>: [
+    {"role": "user",
+     "content": "Quelle est la capitale
+                 de l'Australie&nbsp;?"}
+  ]
+}</code></pre>
+          </div>
+          <div class="pause">
+            <p class="small">La réponse</p>
+<pre><code>{
+  <b>"content"</b>: [
+    {"type": "text", "text": "Canberra"}
+  ],
+  <b>"stop_reason"</b>: "end_turn",
+  <b>"usage"</b>: {"input_tokens": 34,
+            "output_tokens": 6}
+}</code></pre>
+          </div>
+        </div>
+        <p class="pause small">Une clé d'API, placée dans un en-tête, identifie qui paie.
+          Les noms des champs varient d'un fournisseur à l'autre&nbsp;; ces trois notions, non.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Les rôles des messages</h3>
+      <div>
+        <table class="lines full">
+          <thead><tr><th class="left">Rôle</th><th class="left">Qui parle</th><th class="left">Sert à</th></tr></thead>
+          <tbody class="steps">
+            <tr><td class="left"><code>system</code></td><td class="left">le développeur</td><td class="left">fixer le cadre&nbsp;: ton, format, limites. L'utilisateur ne le voit pas.</td></tr>
+            <tr><td class="left"><code>user</code></td><td class="left">l'utilisateur, ou le programme</td><td class="left">poser la question, fournir les données</td></tr>
+            <tr><td class="left"><code>assistant</code></td><td class="left">le modèle</td><td class="left">porter ses réponses précédentes</td></tr>
+          </tbody>
+        </table>
+        <p class="pause">Pour le modèle, tout cela ne forme qu'<strong>une seule suite de tokens</strong>,
+          avec des marques qui séparent les rôles. Il la prolonge, comme on l'a vu.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Poursuivre une conversation</h3>
+      <div>
+        <div class="poll" data-poll="cinquieme-tour" data-fragments="{open} {open results} {answer}">
+          <p>Au cinquième tour d'une conversation, que doit envoyer le programme&nbsp;?</p>
+          <ul>
+            <li>la cinquième question seulement</li>
+            <li>la cinquième question et un identifiant de conversation</li>
+            <li>les cinq questions</li>
+            <li class="correct">tous les messages&nbsp;: les cinq questions et les quatre réponses</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Le modèle n'a aucune mémoire</h3>
+      <div>
+        <p>Entre deux appels, le service ne retient rien&nbsp;: pour poursuivre une conversation,
+          le programme renvoie <strong>tous</strong> les messages précédents, à chaque tour.</p>
+        <div class="columns middle">
+          <div>
+            <div class="pile">
+              <div class="user">question 1</div>
+              <div class="assistant hidden" data-fragments="{hidden} 0.3s">réponse 1</div>
+              <div class="user hidden" data-fragments="+0{hidden} 0.3s">question 2</div>
+              <div class="assistant hidden" data-fragments="{hidden} 0.3s">réponse 2</div>
+              <div class="user hidden" data-fragments="+0{hidden} 0.3s">question 3</div>
+              <div class="assistant hidden" data-fragments="{hidden} 0.3s">réponse 3</div>
+              <div class="user hidden" data-fragments="+0{hidden} 0.3s">question 4</div>
+            </div>
+          </div>
+          <div>
+            <table class="mesures lines pause">
+              <thead><tr><th>Tour</th><th>Tokens en entrée</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td class="num">33</td></tr>
+                <tr><td class="num">2</td><td class="num">204</td></tr>
+                <tr><td class="num">3</td><td class="num">434</td></tr>
+                <tr><td class="num">4</td><td class="num">780</td></tr>
+                <tr><td class="num">5</td><td class="num">1&nbsp;075</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="source pause">Conversation de cinq questions courtes, mesurée le 2 décembre 2026 sur le modèle des TP.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Une conversation deux fois plus longue</h3>
+      <div>
+        <div class="poll" data-poll="deux-fois-plus-longue" data-fragments="{open} {open results} {answer}">
+          <p>Une conversation deux fois plus longue coûte, en tokens d'entrée cumulés, environ&nbsp;:</p>
+          <ul>
+            <li>autant</li>
+            <li>deux fois plus</li>
+            <li class="correct">quatre fois plus</li>
+            <li>dix fois plus</li>
+          </ul>
+        </div>
+        <p class="pause">Chaque tour renvoie tout ce qui précède&nbsp;: l'entrée d'un tour croît comme le
+          nombre de tours, et leur cumul comme son <strong>carré</strong>.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>Deux limites à connaître</h3>
+      <div>
+        <div class="block">
+          <h5>La fenêtre de contexte</h5>
+          <p>Le nombre maximal de tokens que le modèle traite en une fois, <strong>entrée et sortie réunies</strong>.
+            Un million pour le modèle des TP&nbsp;; bien moins pour un petit modèle que l'on héberge soi-même.</p>
+        </div>
+        <div class="block pause">
+          <h5>Le plafond de sortie</h5>
+          <p>Le champ <code>max_tokens</code> de la requête&nbsp;: le programme fixe lui-même le nombre maximal
+            de tokens de la réponse. C'est aussi ce qui borne le prix d'un appel.</p>
+        </div>
+        <p class="pause">La réponse dit pourquoi le modèle s'est arrêté&nbsp;: c'est la <strong>raison d'arrêt</strong>
+          (<code>stop_reason</code>). Un programme sérieux la lit toujours.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <h2>Ce que ça coûte</h2>
+
+    <section>
+      <h3>On paie au token</h3>
+      <div>
+        <table class="mesures lines">
+          <thead><tr><th class="left">Modèle des TP, au 2 décembre 2026</th><th>Entrée</th><th>Sortie</th></tr></thead>
+          <tbody>
+            <tr><td class="left">Prix par million de tokens</td><td class="num">0,10&nbsp;$</td><td class="num">0,50&nbsp;$</td></tr>
+          </tbody>
+        </table>
+        <ul class="steps">
+          <li>La sortie coûte plus cher que l'entrée&nbsp;: ici, cinq fois plus.</li>
+          <li>Un appel de 10&nbsp;000 tokens en entrée et 1&nbsp;000 en sortie&nbsp;:
+            <span class="frac"><span>10&nbsp;000 × 0,10 + 1&nbsp;000 × 0,50</span><span>1&nbsp;000 000</span></span>
+            = <span class="frac"><span>3</span><span>2&nbsp;000</span></span> $, soit 0,15 centime.</li>
+          <li>Entre un petit modèle et un grand, les prix varient d'un facteur de l'ordre de cent&nbsp;:
+            le choix du modèle est une décision de conception.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Des ordres de grandeur</h3>
+      <div>
+        <table class="mesures lines">
+          <thead><tr><th class="left">Usage</th><th>Coût</th></tr></thead>
+          <tbody class="steps">
+            <tr><td class="left">Le TP1 en entier, pour un étudiant</td><td class="num">0,003&nbsp;$</td></tr>
+            <tr><td class="left">Le TP1 pour la promotion de 66 étudiants</td><td class="num">0,20&nbsp;$</td></tr>
+          </tbody>
+        </table>
+        <div class="question pause">
+          <p>Si un appel coûte si peu, où est le risque&nbsp;?</p>
+        </div>
+        <ul class="steps">
+          <li>Une boucle qui rappelle le modèle sans condition d'arrêt.</li>
+          <li>Une conversation longue&nbsp;: l'entrée cumulée croît comme le carré du nombre de tours.</li>
+          <li>La production&nbsp;: ce coût, multiplié par le nombre d'utilisateurs.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h3>Le temps de réponse</h3>
+      <div>
+        <table class="mesures lines">
+          <thead><tr><th class="left">Appel</th><th>Tokens en sortie</th><th>Latence</th></tr></thead>
+          <tbody>
+            <tr><td class="left">Réponse en un mot</td><td class="num">6</td><td class="num">0,7&nbsp;s</td></tr>
+            <tr><td class="left">Résumé d'une page en cinq phrases</td><td class="num">335</td><td class="num">2,2&nbsp;s</td></tr>
+          </tbody>
+        </table>
+        <ul class="steps">
+          <li>La latence dépend surtout du nombre de tokens <strong>produits</strong>&nbsp;: un tour de boucle par token.</li>
+          <li>La <strong>diffusion continue</strong> envoie les tokens à mesure qu'ils sont tirés&nbsp;: pour ce résumé,
+            le premier fragment s'affiche après 1,2&nbsp;s. La réponse n'arrive pas plus vite, mais l'utilisateur attend moins.</li>
+        </ul>
+        <p class="source pause">Mesuré le 2 décembre 2026 sur le modèle des TP.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <h2>À retenir</h2>
+
+    <section>
+      <h3>Quatre propriétés, une seule cause</h3>
+      <div>
+        <table class="lines full">
+          <thead><tr><th class="left">Le modèle est…</th><th class="left">parce que…</th><th class="left">donc le programme doit…</th></tr></thead>
+          <tbody class="steps">
+            <tr><td class="left">non déterministe</td><td class="left">chaque token est tiré au sort</td><td class="left">tester des propriétés, mesurer des taux</td></tr>
+            <tr><td class="left">faillible</td><td class="left">le tirage produit du texte plausible&nbsp;; rien n'y vérifie les faits</td><td class="left">valider chaque réponse</td></tr>
+            <tr><td class="left">payant</td><td class="left">chaque token, lu ou produit, est un calcul</td><td class="left">compter, plafonner, choisir le modèle</td></tr>
+            <tr><td class="left">lent</td><td class="left">la réponse est produite token par token</td><td class="left">limiter la sortie, diffuser en continu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h3>Au TP1</h3>
+      <div>
+        <ol class="steps">
+          <li>Écrire une requête à la main et lire la réponse brute.</li>
+          <li>Refaire l'appel avec la bibliothèque du fournisseur, puis en diffusion continue.</li>
+          <li>Poser dix fois la même question et compter les réponses.</li>
+          <li>Calculer le coût et mesurer la latence de chaque appel.</li>
+          <li>Provoquer deux défaillances, puis apprendre à les détecter.</li>
+        </ol>
+        <p class="pause">À apporter&nbsp;: une clé d'API, remise en début de séance. Elle est personnelle
+          et ne se partage pas.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="center">
+        <h1>Questions&nbsp;?</h1>
+        <p class="poll-end small hidden" data-message="Merci ! Rendez-vous au TP1." data-fragments="{open hidden} 0.4s">Votre score s'affiche sur votre téléphone.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="navigate"><span id="arrowUp">▲</span> <span id="arrowDown">▼</span></div>
+
+  <script src="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/transition.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/tableofcontents.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/pantzO/transitionjs@2.1.1/poll.js"></script>
+  <script>
+    // Le sommaire d'abord : il crée les identifiants des parties, que le moteur lit.
+    TransitionJS.tableOfContents({ target: '#toc, .toc', parts: 'h2', sub: null });
+    TransitionJS.init({
+      rules: [
+        // Une page de partie amène la diapo et fait avancer le sommaire au même pas.
+        { selector: '#slides > h2:not(:first-child)', fragments: '[slides]{--shift++} 0.6s +0[toc]{--current++} 0.6s' },
+      ],
+    });
+    // Sondages en direct. Pour ouvrir les votes, le présentateur charge la page avec
+    // ?key=…  (la clé du serveur, jamais écrite ici) ; ajouter &reset=1 pour effacer
+    // les votes d'une séance précédente. Changer le nom de session chaque année.
+    TransitionJS.polls({
+      server: 'https://poll-transitionjs-poll.apps.math.cnrs.fr',
+      session: new URLSearchParams(location.search).get('session') || 'but-ia-m1-cm1',
+    });
+  </script>
+</body>
+</html>

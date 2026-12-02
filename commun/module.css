@@ -1,0 +1,123 @@
+/* commun/module.css — pages publiques de présentation des modules.
+ *
+ * Mêmes couleurs et même police de texte que les transparents
+ * (theme-unica.css) : un seul bleu d'accent, Arimo. La police de titrage
+ * Apex New, commerciale, n'est pas utilisée ici : ces pages sont publiées.
+ */
+
+@font-face {
+	font-family: "Arimo";
+	src: local("Arimo"), url("polices/arimo-400.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Arimo";
+	src: local("Arimo Bold"), url("polices/arimo-700.woff2") format("woff2");
+	font-weight: 600 700;
+	font-display: swap;
+}
+
+:root {
+	--bleu: rgb(0, 126, 161);		/* bleu foncé de la charte de l'université */
+	--noir: rgb(29, 29, 27);
+	--gris: #5a6066;
+	--trait: #d5d9dc;
+	--fond-doux: #f3f6f7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	font-family: "Arimo", Arial, "Helvetica Neue", sans-serif;
+	font-size: 1rem;
+	line-height: 1.45;
+	color: var(--noir);
+	background: white;
+}
+
+a { color: var(--bleu); }
+a:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+
+header.bandeau {
+	border-top: 6px solid var(--bleu);
+	border-bottom: 1px solid var(--trait);
+	padding: 1.6rem 1.2rem 1.4rem;
+}
+header.bandeau > *, main, footer { max-width: 54rem; margin-left: auto; margin-right: auto; }
+main, footer { box-sizing: content-box; }	/* 54rem de texte, marges en plus : aligné sur le bandeau */
+header.bandeau .surtitre { margin: 0 auto 0.3rem; color: var(--gris); font-size: 0.9rem; }
+header.bandeau h1 { margin-top: 0; margin-bottom: 0.5rem; font-size: 1.9rem; line-height: 1.15; }
+header.bandeau .resume { margin-top: 0; margin-bottom: 0; max-width: 54rem; }
+
+main { padding: 0 1.2rem 2rem; }
+h2 { margin: 2.2rem 0 0.6rem; font-size: 1.25rem; }
+h3 { margin: 1.6rem 0 0.2rem; font-size: 1rem; color: var(--gris); font-weight: 400; }
+h3 strong { color: var(--noir); }
+
+/* ---- en bref ---- */
+dl.bref { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.2rem; margin: 0; }
+dl.bref dt { color: var(--gris); }
+dl.bref dd { margin: 0; }
+
+/* ---- liste des séances ---- */
+ol.seances { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+ol.seances > li {
+	display: grid;
+	grid-template-columns: 1.6rem 3.4rem 1fr 11rem;
+	gap: 0 0.8rem;
+	align-items: baseline;
+	padding: 0.55rem 0;
+	border-bottom: 1px solid var(--trait);
+}
+.seances .numero { color: var(--gris); text-align: right; font-variant-numeric: tabular-nums; }
+/* Le format est écrit en toutes lettres : la couleur ne porte aucun sens. */
+.seances .format { font-weight: 700; }
+.seances .format.cm { color: var(--bleu); }
+.seances .titre { font-weight: 700; }
+.seances .contenu { display: block; font-weight: 400; color: var(--gris); font-size: 0.93rem; }
+.seances .documents { text-align: right; font-size: 0.93rem; }
+.seances .documents a { font-weight: 700; white-space: nowrap; }
+.seances .documents .a-venir { color: var(--gris); }
+
+/* ---- évaluation ---- */
+table.epreuves { border-collapse: collapse; width: 100%; }
+table.epreuves th, table.epreuves td {
+	text-align: left; vertical-align: top;
+	padding: 0.45rem 0.8rem 0.45rem 0;
+	border-bottom: 1px solid var(--trait);
+}
+table.epreuves th { color: var(--gris); font-weight: 400; }
+table.epreuves td.poids { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+p.note { background: var(--fond-doux); padding: 0.7rem 0.9rem; border-left: 3px solid var(--bleu); }
+
+/* ---- page d'accueil : liste des modules ---- */
+ul.modules { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+ul.modules > li {
+	display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 0.8rem;
+	padding: 0.6rem 0; border-bottom: 1px solid var(--trait);
+}
+.modules .semestre { color: var(--gris); }
+.modules .nom { font-weight: 700; }
+.modules .contenu { display: block; color: var(--gris); font-size: 0.93rem; }
+
+footer {
+	padding: 1rem 1.2rem 2rem;
+	color: var(--gris); font-size: 0.88rem;
+	border-top: 1px solid var(--trait);
+}
+
+@media (max-width: 40rem) {
+	ol.seances > li { grid-template-columns: 1.6rem 3.4rem 1fr; }
+	.seances .documents { grid-column: 3; text-align: left; margin-top: 0.15rem; }
+	header.bandeau h1 { font-size: 1.5rem; }
+	dl.bref { grid-template-columns: 1fr; }
+	dl.bref dd { margin-bottom: 0.4rem; }
+}
+
+@media print {
+	header.bandeau { border-top: 0; }
+	a { color: inherit; }
+}

@@ -1,0 +1,183 @@
+/* commun/cm.css — compléments aux thèmes de transition.js pour les CM.
+ * À charger après le thème (commun/theme-unica.css).
+ *
+ * Tout effet est piloté par des classes et des variables CSS que les
+ * fragments basculent : aucun script ne touche au DOM.
+ * Les figures restent lisibles en noir et blanc : le sens est porté par des
+ * étiquettes, des bordures et des longueurs, jamais par la couleur seule.
+ */
+
+/* ---- code ---- */
+section pre {
+	font-family: "DejaVu Sans Mono", "Fira Mono", Consolas, monospace;
+	font-size: 0.62em;
+	line-height: 1.35;
+	text-align: left;
+	margin: 0.3em 0;
+	padding: 0.5em 0.7em;
+	border: 1px solid rgba(0, 0, 0, 0.45);
+	border-left: 0.3em solid var(--structure);
+	background: rgba(0, 0, 0, 0.04);
+	white-space: pre-wrap;
+}
+section code {
+	font-family: "DejaVu Sans Mono", "Fira Mono", Consolas, monospace;
+	font-size: 0.85em;
+}
+section pre code { font-size: 1em; }
+section pre b { color: var(--structure); }
+
+/* ---- source d'une mesure, en bas de diapo ---- */
+.source {
+	font-size: 0.55em;
+	color: #444;
+	margin-top: 0.8em;
+}
+
+/* ---- question posée à la salle ---- */
+.question {
+	border: 0.08em dashed var(--structure);
+	border-radius: 0.3em;
+	padding: 0.25em 0.7em;
+	margin: 0.3em 0;
+}
+.question > p { margin: 0.15em 0; }
+.question::before {
+	content: "Question à la salle";
+	display: block;
+	font-size: 0.6em;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--structure);
+}
+
+/* ---- jetons : une suite de tokens, un cadre par token ---- */
+.jetons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.15em;
+	justify-content: center;
+	margin: 0.4em 0;
+	font-family: "DejaVu Sans Mono", "Fira Mono", Consolas, monospace;
+	font-size: 0.85em;
+}
+.jetons > span {
+	border: 0.07em solid #222;
+	border-radius: 0.2em;
+	padding: 0.1em 0.3em;
+	white-space: pre;
+	background: white;
+}
+.jetons > span:nth-child(even) { background: rgba(0, 0, 0, 0.1); }
+.jetons > .tire {			/* le token qui vient d'être tiré */
+	border-width: 0.14em;
+	border-color: var(--structure);
+	font-weight: bold;
+}
+.jetons > .fin { border-style: dashed; font-style: italic; }
+
+/* ---- flux : des boîtes reliées par des flèches ---- */
+.flux {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4em;
+	margin: 0.5em 0;
+	font-size: 0.8em;
+}
+.flux > div {
+	border: 0.08em solid #222;
+	border-radius: 0.3em;
+	padding: 0.4em 0.6em;
+	text-align: center;
+	background: white;
+}
+.flux > div.modele {
+	background: var(--structure);
+	color: white;
+	border-color: var(--structure);
+	padding: 0.8em 1em;
+}
+.flux > span { font-size: 1.4em; color: #222; }	/* les flèches */
+.flux small { display: block; font-size: 0.7em; opacity: 0.85; }
+
+/* ---- barres : une distribution de probabilités ----
+ * Chaque ligne porte --p (en %) et, si la diapo compare plusieurs états,
+ * --p-b et --p-c. Les classes etat-b et etat-c, posées sur .barres par un
+ * fragment, changent la variable lue : la largeur s'anime en CSS. */
+.barres {
+	display: grid;
+	grid-template-columns: max-content 1fr max-content;
+	gap: 0.25em 0.6em;
+	align-items: center;
+	width: 100%;
+	margin: 0.4em 0;
+	font-size: 0.85em;
+}
+.barres .nom { font-family: "DejaVu Sans Mono", "Fira Mono", Consolas, monospace; text-align: right; }
+.barres .piste { height: 1em; border-left: 0.08em solid #222; }
+.barres .piste { display: block; }
+.barres .barre {
+	display: block;
+	height: 100%;
+	width: calc(var(--p) * 1%);
+	min-width: 0.12em;
+	background: var(--structure);
+	transition: width var(--tj-duration, 0s);
+}
+.etat-b .barres .barre { width: calc(var(--p-b) * 1%); }
+.etat-c .barres .barre { width: calc(var(--p-c) * 1%); }
+.barres .valeur { text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Textes qui dépendent de l'état : <span class="a">…</span><span class="b">…</span>… */
+.etats > .b, .etats > .c { display: none; }
+.etat-b .etats > .a, .etat-c .etats > .a { display: none; }
+.etat-b .etats > .b { display: inline; }
+.etat-c .etats > .c { display: inline; }
+.porte-etat { width: 100%; }
+
+/* ---- pile : les messages d'une conversation, renvoyés à chaque tour ---- */
+.pile {
+	display: flex;
+	flex-direction: column;
+	gap: 0.12em;
+	font-size: 0.6em;
+}
+.pile > div {
+	border: 0.08em solid #222;
+	padding: 0.1em 0.4em;
+	border-radius: 0.2em;
+}
+.pile > .user { background: white; }
+.pile > .assistant { background: rgba(0, 0, 0, 0.12); margin-left: 1.2em; }
+.pile > .user::before { content: "user : "; font-weight: bold; }
+.pile > .assistant::before { content: "assistant : "; font-weight: bold; }
+
+/* ---- tableaux de mesures ---- */
+section table.mesures { font-size: 0.75em; }
+section table.mesures td, section table.mesures th { padding: 0.12em 0.7em; }
+section table.mesures td.num { text-align: right; font-variant-numeric: tabular-nums; }
+section table.mesures td.mono { font-family: "DejaVu Sans Mono", "Fira Mono", Consolas, monospace; text-align: left; }
+
+/* fraction en ligne : <span class="frac"><span>7</span><span>20 000</span></span> */
+.frac {
+	display: inline-flex;
+	flex-direction: column;
+	vertical-align: middle;
+	text-align: center;
+	font-size: 0.8em;
+	line-height: 1.1;
+}
+.frac > span:first-child { border-bottom: 0.07em solid currentColor; padding: 0 0.2em; }
+.frac > span:last-child { padding: 0 0.2em; }
+
+/* ---- titre de partie : de la marge pour les titres longs ---- */
+#slides > h2 { padding: 0 8vw; }
+
+/* ---- sondages en direct (poll.js de transition.js) ---- */
+.poll > p { font-weight: 600; }
+.poll li { border: 1px solid rgba(0, 0, 0, 0.3); }	/* un cadre par réponse : lisible sans couleur */
+.poll.answer li.correct { border: 0.12em solid var(--example); }
+.poll.answer li.correct::after { content: counter(votes) "  ✓"; }
+.poll-join img.poll-qr { width: 30vh; height: 30vh; }
+.poll-join::after { font-size: 0.5em; word-break: break-all; }

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intégration de LLM dans une application — BUT Informatique, S3</title>
+  <link rel="stylesheet" href="../commun/module.css">
+</head>
+<!--
+  Page publique du module. Elle reprend la progression de
+  fiche-m1-integration.tex : toute modification de l'une se reporte dans
+  l'autre. Ne rien écrire ici qui révèle le piège d'un TP.
+  Une séance sans document porte <span class="a-venir">à venir</span> ;
+  quand le document existe, le remplacer par un lien et l'ajouter à la
+  liste de construire_site.py si son type est nouveau.
+-->
+<body>
+  <header class="bandeau">
+    <p class="surtitre"><a href="../index.html">Modules « IA appliquée »</a> · BUT Informatique · IUT, Université Côte d'Azur</p>
+    <h1>Intégration de LLM dans une application</h1>
+    <p class="resume">Ce module apprend à intégrer un modèle de langage dans une application comme un
+      composant logiciel ordinaire : appelé par API, validé, testé et mesuré.</p>
+  </header>
+
+  <main>
+    <h2>En bref</h2>
+    <dl class="bref">
+      <dt>Semestre</dt><dd>S3 (BUT2)</dd>
+      <dt>Volume</dt><dd>30 h : 4 cours de 1 h 30, 3 TD et 9 TP de 2 h</dd>
+      <dt>Langage</dt><dd>Python ; le premier TP commence par une remise à niveau</dd>
+      <dt>Prérequis</dt><dd>Programmation, HTTP et JSON, SQL, git : les acquis de BUT1. Aucune connaissance en apprentissage automatique.</dd>
+      <dt>Matériel</dt><dd>Un poste ou un portable ordinaire ; une clé d'accès aux modèles est fournie à chaque étudiant.</dd>
+    </dl>
+
+    <h2>Séances</h2>
+    <p>Seize séances en cinq blocs, puis un mini-projet. Chaque cours ou TD précède les TP qui l'appliquent.
+      Les documents sont mis en ligne au fil du semestre.</p>
+
+    <h3><strong>Appeler</strong> un modèle</h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">1</span><span class="format cm">CM1</span>
+        <span class="titre">Un modèle vu de l'extérieur
+          <span class="contenu">Tokens, fenêtre de contexte, rôles des messages, température, non-déterminisme, tarification</span></span>
+        <span class="documents"><a href="cm/cm1/index.html">Transparents</a></span>
+      </li>
+      <li>
+        <span class="numero">2</span><span class="format">TP1</span>
+        <span class="titre">Premier appel
+          <span class="contenu">HTTP brut puis bibliothèque cliente, diffusion en continu, mesure des tokens, du coût et de la latence</span></span>
+        <span class="documents"><a href="tp/tp1/enonce.pdf">Énoncé (PDF)</a></span>
+      </li>
+    </ol>
+
+    <h3><strong>Fiabiliser</strong> les réponses</h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">3</span><span class="format">TD1</span>
+        <span class="titre">Sorties structurées et gestion d'erreurs
+          <span class="contenu">Schéma JSON, validation, relance ; erreurs réseau, limites de débit, reprise avec attente croissante</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">4</span><span class="format">TP2</span>
+        <span class="titre">Extraction structurée
+          <span class="contenu">Transformer des offres de stage en fiches validées</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+    </ol>
+
+    <h3><strong>Outiller</strong> le modèle</h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">5</span><span class="format cm">CM2</span>
+        <span class="titre">Appels d'outils
+          <span class="contenu">Le modèle propose, le programme dispose : boucle d'appel, méfiance envers les arguments</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">6</span><span class="format">TP3</span>
+        <span class="titre">Outils en lecture seule
+          <span class="contenu">Un assistant qui interroge l'emploi du temps par trois fonctions</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">7</span><span class="format">TP4</span>
+        <span class="titre">Durcissement
+          <span class="contenu">Validation des arguments, plafonds, journal des appels</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+    </ol>
+
+    <h3><strong>Documenter</strong> les réponses</h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">8</span><span class="format cm">CM3</span>
+        <span class="titre">Recherche documentaire
+          <span class="contenu">Plongements, découpage, recherche vectorielle et lexicale, citation des sources</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">9</span><span class="format">TD2</span>
+        <span class="titre">Conception d'une chaîne de recherche documentaire
+          <span class="contenu">Découpage d'un règlement, nombre de passages, questions hors corpus</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">10</span><span class="format">TP5</span>
+        <span class="titre">Indexation
+          <span class="contenu">Rendre le corpus réglementaire du département interrogeable par le sens</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">11</span><span class="format">TP6</span>
+        <span class="titre">Réponses sourcées
+          <span class="contenu">Répondre à partir du corpus, citer l'article utilisé, savoir refuser</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+    </ol>
+
+    <h3><strong>Mesurer</strong></h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">12</span><span class="format cm">CM4</span>
+        <span class="titre">Mesurer
+          <span class="contenu">Jeu d'essai, critères, juge automatique et ses limites ; cache, choix du modèle, arbitrage coût-qualité</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">13</span><span class="format">TD3</span>
+        <span class="titre">Jeu d'essai et grille de correction
+          <span class="contenu">Construire vingt cas et les faire relire par un autre binôme</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">14</span><span class="format">TP7</span>
+        <span class="titre">Banc d'essai
+          <span class="contenu">Deux modèles, deux consignes : décider avec des chiffres</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+    </ol>
+
+    <h3><strong>Mini-projet</strong> : l'assistant du département</h3>
+    <ol class="seances">
+      <li>
+        <span class="numero">15</span><span class="format">TP8</span>
+        <span class="titre">Mini-projet, première séance
+          <span class="contenu">En binôme : un assistant qui répond sur le règlement et l'emploi du temps</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+      <li>
+        <span class="numero">16</span><span class="format">TP9</span>
+        <span class="titre">Mini-projet, seconde séance
+          <span class="contenu">Fin du développement, note de mesure et démonstrations</span></span>
+        <span class="documents"><span class="a-venir">à venir</span></span>
+      </li>
+    </ol>
+
+    <h2>Évaluation</h2>
+    <p>Trois épreuves, toutes en présentiel. Aucune note ne repose sur un travail fait à la maison.</p>
+    <table class="epreuves">
+      <thead><tr><th>Épreuve</th><th>Forme</th><th>Poids</th></tr></thead>
+      <tbody>
+        <tr><td>Épreuve pratique sur machine</td>
+          <td>1 h 30, individuelle, sur un sujet inédit ; squelette et tests fournis, documentation autorisée</td>
+          <td class="poids">40 %</td></tr>
+        <tr><td>Mini-projet</td>
+          <td>Score sur un jeu d'essai caché, démonstration, questions individuelles, modification demandée en direct</td>
+          <td class="poids">40 %</td></tr>
+        <tr><td>Écrit court</td>
+          <td>30 min sur table : lecture d'un journal d'appels, estimation de coût, diagnostic d'une chaîne défaillante</td>
+          <td class="poids">20 %</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <p>Module en préparation : ouverture prévue à la rentrée 2028. Programme et modalités peuvent encore évoluer.</p>
+  </footer>
+</body>
+</html>
